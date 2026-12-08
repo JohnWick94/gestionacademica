@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GolControl Azulgrana — Escuela de Fútbol Cerro Porteño Encarnación</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS para lectura y exportación real de archivos Excel (.xlsx / .csv) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            azul: '#0A1E46',
+            azul2: '#132E6B',
+            rojo: '#E30613',
+            fondo: '#F1F3F6',
+            verde: '#0E7A3D',
+            oro: '#F59E0B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 2px 12px rgba(10, 30, 70, 0.07);
+      border: 1px solid #E9ECF1;
+    }
+    .nav {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #CBD5E1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+    .nav:hover { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+    .nav.active {
+      background: #E30613;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(227, 6, 19, 0.35);
+    }
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12.5px;
+      background: #EDEFF3;
+      color: #4B5563;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+    .tab.active {
+      background: #0A1E46;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(10, 30, 70, 0.25);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .btn-rojo {
+      background: #E30613;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(227, 6, 19, 0.28);
+      transition: 0.15s;
+    }
+    .btn-rojo:hover { background: #c50510; }
+    .btn-azul {
+      background: #0A1E46;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      transition: 0.15s;
+    }
+    .btn-azul:hover { background: #132E6B; }
+    .btn-verde {
+      background: #0E7A3D;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      transition: 0.15s;
+    }
+    .btn-verde:hover { background: #0a6130; }
+    .bar { height: 8px; border-radius: 999px; background: #EDEFF3; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .stripe { height: 6px; display: flex; }
+    .stripe div { flex: 1; }
+    .th { font-size: 11px; letter-spacing: 0.6px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+
+    /* Modo Simulador Vista Celular desde Navegador PC */
+    body.mobile-sim {
+      background: #07132b;
+    }
+    body.mobile-sim #app-wrapper {
+      width: 390px;
+      max-width: 100%;
+      height: 82vh;
+      min-height: 680px;
+      max-height: 820px;
+      margin: 16px auto 24px auto;
+      border-radius: 36px;
+      border: 8px solid #1e293b;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      background: #F1F3F6;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    body.mobile-sim #sidebar-pc {
+      display: none !important;
+    }
+    body.mobile-sim #main-scroll-area {
+      flex: 1 1 auto;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 12px 76px 12px !important;
+    }
+    body.mobile-sim #mobile-tabs-bar {
+      display: flex !important;
+    }
+    body.mobile-sim #mobile-bottom-nav {
+      display: flex !important;
+      position: absolute !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      z-index: 40;
+    }
+    body.mobile-sim .header-top-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+    }
+    body.mobile-sim .header-title-text {
+      font-size: 17px !important;
+      line-height: 1.25 !important;
+    }
+    body.mobile-sim .kpi-header-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    body.mobile-sim .kpi-amount-text {
+      font-size: 14px !important;
+      line-height: 1.2 !important;
+      word-break: break-word;
+    }
+    body.mobile-sim .desktop-only-table {
+      display: none !important;
+    }
+    body.mobile-sim .mobile-only-cards {
+      display: block !important;
+    }
+    body.mobile-sim .sim-single-col {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    body.mobile-sim .sim-two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  </style>
+</head>
+<body class="bg-fondo text-slate-800">
+
+  <!-- Toast Notificaciones -->
+  <div id="toast-box" class="fixed top-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== BARRA SUPERIOR SAAS (DEMO ROLES, DISPOSITIVO Y SUSCRIPCIÓN) ==================== -->
+  <div class="bg-[#061229] text-white border-b border-white/10 px-3 py-2 sticky top-0 z-40 shadow-md">
+    <div class="max-w-[1260px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Switcher de Rol -->
+      <div class="flex items-center gap-1 bg-white/10 p-1 rounded-xl">
+        <button id="role-btn-admin" onclick="setRol('ADMIN')" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-rojo text-white shadow-sm transition">
+          🛡️ Super Admin (Jhonatan)
+        </button>
+        <button id="role-btn-dueno" onclick="setRol('DUENO')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+          👔 Dueño Franquicia (Carlos)
+        </button>
+      </div>
+
+      <!-- Switcher Vista PC / Celular + Suscripción -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center bg-white/10 p-1 rounded-xl">
+          <button id="dev-btn-pc" onclick="setDispositivo('PC')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-azul transition">
+            🖥️ Vista PC
+          </button>
+          <button id="dev-btn-mob" onclick="setDispositivo('MOBILE')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+            📱 Vista Celular
+          </button>
+        </div>
+
+        <button id="sub-toggle-btn" onclick="toggleSuscripcion()" title="Haz clic para simular activar o suspender la suscripción mensual del cliente" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+          <span id="sub-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="sub-label">Suscripción: Activa</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+  <div id="app-wrapper" class="flex max-w-[1260px] mx-auto min-h-screen relative">
+
+    <!-- Pantalla de Bloqueo por Suscripción Suspendida (Solo visible en rol Dueño si está suspendida) -->
+    <div id="suspended-overlay" class="hidden absolute inset-0 z-30 bg-azul/95 backdrop-blur-sm text-white flex flex-col items-center justify-center p-6 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-rojo/20 border border-rojo flex items-center justify-center text-3xl mb-4">🔒</div>
+      <span class="text-xs font-extrabold uppercase tracking-widest text-oro mb-1">Servicio Administrado GolControl</span>
+      <h2 class="text-xl font-black">Renovación de Suscripción Pendiente</h2>
+      <p class="text-sm text-slate-300 mt-2 max-w-sm leading-relaxed">
+        El panel de consulta en tiempo real para <b>Escuela de Fútbol Cerro Porteño Encarnación</b> se encuentra temporalmente pausado. Todos los historiales y planillas permanecen resguardados.
+      </p>
+      <p class="text-xs text-slate-400 mt-4">Contacta con <b>Jhonatan (Administrador del Sistema)</b> para reactivar tu acceso.</p>
+    </div>
+
+    <!-- SIDEBAR PC -->
+    <aside id="sidebar-pc" class="hidden lg:flex flex-col w-[260px] bg-azul text-white m-3 rounded-[22px] p-4 sticky top-14 h-[calc(100vh-70px)] shrink-0 shadow-xl">
+      <div class="flex gap-3 items-center pb-4 border-b border-white/10">
+        <div class="w-[46px] h-[46px] rounded-full bg-white flex flex-col items-center justify-center border-[4px] border-rojo shrink-0">
+          <span class="text-azul font-black text-[13px] leading-none">CCP</span>
+          <span class="text-[5px] font-bold tracking-widest text-rojo">CERRO</span>
+        </div>
+        <div>
+          <p class="font-black leading-none tracking-tight">GOLCONTROL</p>
+          <p class="text-white/60 text-xs mt-1">Escuela de Fútbol CCP</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] tracking-widest text-white/40 font-bold mt-4 mb-2 px-2">MENÚ PRINCIPAL</p>
+      <nav class="space-y-1 flex-1 overflow-y-auto" id="sideNav">
+        <button onclick="show('dashboard')" id="nav-dashboard" class="nav">📊 Dashboard</button>
+        <button onclick="show('cuotas')" id="nav-cuotas" class="nav active">🧾 Cuotas</button>
+        <button onclick="show('categorias')" id="nav-categorias" class="nav">⚽ Categorías <span class="ml-auto bg-white/20 text-[11px] px-2 py-0.5 rounded-full">4</span></button>
+        <button onclick="show('becas')" id="nav-becas" class="nav">🎓 Becas <span id="side-badge-becas" class="ml-auto bg-white/20 text-[11px] px-2 py-0.5 rounded-full">0/0</span></button>
+        <button onclick="show('alumnos')" id="nav-alumnos" class="nav">👦 Alumnos <span id="side-badge-alumnos" class="ml-auto bg-white/20 text-[11px] px-2 py-0.5 rounded-full">10</span></button>
+        <button onclick="show('conci')" id="nav-conci" class="nav">⚖️ Conciliación <span id="side-badge-conci" class="ml-auto bg-amber-400 text-azul text-[11px] px-2 py-0.5 rounded-full font-extrabold">0</span></button>
+        <button onclick="show('reportes')" id="nav-reportes" class="nav">📈 Reportes</button>
+        <button onclick="show('importar')" id="nav-importar" class="nav admin-only">📁 Importar Excel</button>
+      </nav>
+
+      <div class="mt-3 bg-white/10 border border-white/10 rounded-2xl p-4">
+        <p class="text-[11px] font-bold tracking-wide text-white/60 uppercase">COBRO <span id="side-mes-label">DICIEMBRE 2026</span></p>
+        <p id="side-pct-label" class="font-black text-2xl mt-1">0%</p>
+        <div class="bar mt-2 !bg-white/20"><div id="side-bar-fill" class="bar-fill bg-emerald-400" style="width: 0%"></div></div>
+        <p id="side-sub-label" class="text-xs text-white/70 mt-2">Gs. 0 de Gs. 0</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-scroll-area" class="flex-1 px-3 md:px-5 pb-24 lg:pb-8 w-full min-w-0">
+
+      <!-- HEADER INSTITUCIONAL AZULGRANA + SELECTOR GLOBAL DE PERÍODO -->
+      <div class="mt-3 overflow-hidden rounded-[22px] shadow-lg bg-azul text-white">
+        <div class="p-4 md:p-5">
+          <div class="header-top-row flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="header-title-text font-black text-[18px] md:text-[23px] leading-tight">Escuela de Fútbol Cerro Porteño</h1>
+                <span class="bg-rojo text-[10px] font-extrabold px-2.5 py-1 rounded-full tracking-wide">FRANQUICIA OFICIAL</span>
+              </div>
+              <p class="text-white/70 text-[12.5px] mt-1">
+                Encarnación • Sub-10 a Sub-16 • Hola, <b class="text-white" id="saludo-usuario">Jhonatan (Admin)</b>
+              </p>
+            </div>
+
+            <!-- Selector Global de Mes y Año (Sincroniza toda la App) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-white/15 border border-white/20 px-3 py-1.5 rounded-xl">
+                <span class="text-xs font-bold text-white/80">📅 Período:</span>
+                <select id="globalMes" onchange="cambiarPeriodoGlobal()" class="bg-transparent text-white font-extrabold text-xs md:text-sm focus:outline-none cursor-pointer">
+                  <option class="text-azul" value="Enero">Enero</option>
+                  <option class="text-azul" value="Febrero">Febrero</option>
+                  <option class="text-azul" value="Marzo">Marzo</option>
+                  <option class="text-azul" value="Abril">Abril</option>
+                  <option class="text-azul" value="Mayo">Mayo</option>
+                  <option class="text-azul" value="Junio">Junio</option>
+                  <option class="text-azul" value="Julio">Julio</option>
+                  <option class="text-azul" value="Agosto">Agosto</option>
+                  <option class="text-azul" value="Septiembre">Septiembre</option>
+                  <option class="text-azul" value="Octubre">Octubre</option>
+                  <option class="text-azul" value="Noviembre">Noviembre</option>
+                  <option class="text-azul" value="Diciembre" selected>Diciembre</option>
+                </select>
+                <select id="globalAnio" onchange="cambiarPeriodoGlobal()" class="bg-transparent text-white font-extrabold text-xs md:text-sm focus:outline-none cursor-pointer">
+                  <option class="text-azul" value="2025">2025</option>
+                  <option class="text-azul" value="2026" selected>2026</option>
+                </select>
+              </div>
+
+              <button onclick="show('importar')" class="admin-only bg-white text-azul font-bold px-3.5 py-2 rounded-xl text-xs md:text-sm shadow-sm hover:bg-slate-100 transition">
+                📥 Importar Excel
+              </button>
+              <button onclick="show('conci')" class="bg-rojo text-white font-bold px-3.5 py-2 rounded-xl text-xs md:text-sm shadow-sm hover:bg-red-700 transition">
+                ⚖️ Ver Diferencias (<span id="hdr-conci-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPIs Dinámicos del Período -->
+          <div class="kpi-header-grid grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3 mt-4">
+            <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 md:p-3 min-w-0">
+              <p class="text-white/60 text-[10px] font-bold uppercase truncate">RECAUDADO <span class="lbl-mes-corto">DICIEMBRE</span></p>
+              <p id="kpi-recaudado" class="kpi-amount-text font-black text-[15px] md:text-[19px] mt-0.5 truncate">Gs. 0</p>
+              <p id="kpi-recaudado-sub" class="text-emerald-300 text-[11px] font-bold truncate">0% de lo esperado</p>
+            </div>
+
+            <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 md:p-3 min-w-0">
+              <p class="text-white/60 text-[10px] font-bold uppercase truncate">ESPERADO OFICIAL</p>
+              <p id="kpi-esperado" class="kpi-amount-text font-black text-[15px] md:text-[19px] mt-0.5 truncate">Gs. 0</p>
+              <p id="kpi-esperado-sub" class="text-white/70 text-[11px] truncate">10 alumnos • 4 categorías</p>
+            </div>
+
+            <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 md:p-3 min-w-0">
+              <p class="text-white/60 text-[10px] font-bold uppercase truncate">PENDIENTE / DIF.</p>
+              <p id="kpi-pendiente" class="kpi-amount-text font-black text-[15px] md:text-[19px] text-red-300 mt-0.5 truncate">Gs. 0</p>
+              <p id="kpi-pendiente-sub" class="text-white/70 text-[11px] truncate">0 alumnos con saldo</p>
+            </div>
+
+            <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 md:p-3 min-w-0">
+              <p class="text-white/60 text-[10px] font-bold uppercase truncate">CON BECA ACTIVA</p>
+              <p id="kpi-becas" class="kpi-amount-text font-black text-[15px] md:text-[19px] mt-0.5 truncate">0 / 10</p>
+              <p id="kpi-becas-sub" class="text-amber-300 text-[11px] font-semibold truncate">Becas de 25% a 100%</p>
+            </div>
+          </div>
+        </div>
+        <!-- Bastones Azulgranas -->
+        <div class="stripe">
+          <div style="background:#0A1E46"></div><div style="background:#E30613"></div>
+          <div style="background:#0A1E46"></div><div style="background:#E30613"></div>
+          <div style="background:#0A1E46"></div><div style="background:#E30613"></div>
+        </div>
+      </div>
+
+      <!-- MOBILE HORIZONTAL TABS -->
+      <div id="mobile-tabs-bar" class="flex gap-2 mt-3.5 overflow-x-auto pb-1 lg:hidden">
+        <button onclick="show('dashboard')" id="btn-dashboard" class="tab">Dashboard</button>
+        <button onclick="show('cuotas')" id="btn-cuotas" class="tab active">Cuotas</button>
+        <button onclick="show('categorias')" id="btn-categorias" class="tab">Categorías</button>
+        <button onclick="show('becas')" id="btn-becas" class="tab">Becas</button>
+        <button onclick="show('alumnos')" id="btn-alumnos" class="tab">Alumnos</button>
+        <button onclick="show('conci')" id="btn-conci" class="tab">Conciliación ⚠ <span id="tab-conci-count">0</span></button>
+        <button onclick="show('reportes')" id="btn-reportes" class="tab">Reportes</button>
+        <button onclick="show('importar')" id="btn-importar" class="tab admin-only">Importar Excel</button>
+      </div>
+
+      <!-- ==================== SECCIÓN 1: DASHBOARD ==================== -->
+      <section id="sec-dashboard" class="mt-4 hidden space-y-4">
+        <div class="sim-single-col grid md:grid-cols-3 gap-4">
+          <div class="card p-5 md:col-span-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-extrabold text-base text-azul">Resumen Ejecutivo — <span class="lbl-periodo-completo">Diciembre 2026</span></h3>
+                <p class="text-xs text-slate-500 mt-0.5">Estado de cobranza real cruzado con el padrón oficial de becas.</p>
+              </div>
+              <span class="badge bg-blue-50 text-azul">En Tiempo Real</span>
+            </div>
+
+            <div class="sim-two-col grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5">
+                <p class="text-[11px] font-extrabold text-emerald-700">AL DÍA</p>
+                <p id="dash-aldia" class="font-black text-2xl text-emerald-900 mt-1">0</p>
+                <p class="text-[11px] text-emerald-700 mt-0.5">Cuota cubierta</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3.5">
+                <p class="text-[11px] font-extrabold text-amber-700">PARCIAL</p>
+                <p id="dash-parcial" class="font-black text-2xl text-amber-900 mt-1">0</p>
+                <p class="text-[11px] text-amber-700 mt-0.5">Pago incompleto</p>
+              </div>
+              <div class="bg-red-50 border border-red-100 rounded-2xl p-3.5">
+                <p class="text-[11px] font-extrabold text-red-700">VENCIDO / SIN PAGO</p>
+                <p id="dash-vencido" class="font-black text-2xl text-red-900 mt-1">0</p>
+                <p class="text-[11px] text-red-700 mt-0.5">Pendiente total</p>
+              </div>
+              <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3.5">
+                <p class="text-[11px] font-extrabold text-violet-700">BECADO 100%</p>
+                <p id="dash-becado" class="font-black text-2xl text-violet-900 mt-1">0</p>
+                <p class="text-[11px] text-violet-700 mt-0.5">Exonerado</p>
+              </div>
+            </div>
+
+            <!-- Mini Salud por Categoría -->
+            <div class="mt-5 pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Salud de Recaudación por Categoría</h4>
+                <button onclick="show('categorias')" class="text-xs font-bold text-rojo hover:underline">Ver detalle por categoría →</button>
+              </div>
+              <div id="dash-mini-categorias" class="sim-single-col grid sm:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Acciones Rápidas -->
+          <div class="card p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-base text-azul">Acciones Rápidas</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Accesos directos de gestión y auditoría.</p>
+              <div class="space-y-2.5 mt-4">
+                <button onclick="show('importar')" class="admin-only w-full btn-azul text-sm flex items-center justify-center gap-2">
+                  <span>📥 Importar Excel Semanal</span>
+                </button>
+                <button onclick="show('conci')" class="w-full btn-rojo text-sm flex items-center justify-center gap-2">
+                  <span>⚖️ Revisar Conciliación</span>
+                </button>
+                <button onclick="show('becas')" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                  🎓 Administrar Becas
+                </button>
+                <button onclick="exportarReporteExcel()" class="w-full btn-verde text-sm flex items-center justify-center gap-2">
+                  <span>⬇ Descargar Reporte Excel</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              <b>Modelo de Control:</b> El dueño visualiza los números desde su celular en tiempo real; Jhonatan carga las planillas Excel semanales.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 2: CUOTAS (TABLA COMPLETA + CARDS MÓVIL) ==================== -->
+      <section id="sec-cuotas" class="mt-4">
+        <div class="card p-4 md:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-extrabold text-[17px] text-azul">Cuotas — Control Detallado (<span class="lbl-periodo-completo">Diciembre 2026</span>)</h2>
+              <p class="text-xs text-slate-500">Esperado = Base × (1 - % Beca). Toca cualquier alumno para ver su historial de pagos de varios meses.</p>
+            </div>
+            <button onclick="exportarReporteExcel()" class="bg-slate-100 hover:bg-slate-200 text-azul font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300 self-start">
+              ⬇ Exportar Vista (.xlsx)
+            </button>
+          </div>
+
+          <!-- Barra de Filtros -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+            <span class="font-extrabold text-[11px] tracking-widest text-slate-500">🔎 FILTROS</span>
+            <select id="filtroCat" onchange="renderCuotas()" class="border border-slate-200 rounded-full px-3 py-2 text-xs md:text-sm bg-white font-semibold">
+              <option value="">Todas las categorías</option>
+              <option value="Sub 10">Sub 10</option>
+              <option value="Sub 12">Sub 12</option>
+              <option value="Sub 14">Sub 14</option>
+              <option value="Sub 16">Sub 16</option>
+            </select>
+            <select id="filtroEstado" onchange="renderCuotas()" class="border border-slate-200 rounded-full px-3 py-2 text-xs md:text-sm bg-white font-semibold">
+              <option value="">Todos los estados</option>
+              <option value="Al día">Al día</option>
+              <option value="Parcial">Parcial</option>
+              <option value="Vencido">Vencido</option>
+              <option value="Becado">Becado</option>
+              <option value="Alerta">⚠️ Con Alerta / Diferencia</option>
+            </select>
+            <input id="busc" oninput="renderCuotas()" placeholder="🔍 Buscar alumno o CI..." class="border border-slate-200 rounded-full px-4 py-2 text-xs md:text-sm flex-1 min-w-[170px] bg-white" />
+            <button onclick="limpiarFiltros()" class="text-xs font-bold text-rojo hover:underline px-2 py-1.5">Limpiar ✕</button>
+          </div>
+
+          <p id="resumenFiltros" class="text-xs text-slate-500 mt-2.5 mb-3 font-medium">Mostrando Diciembre 2026 • 10 alumnos</p>
+
+          <!-- Tabla Desktop -->
+          <div class="desktop-only-table hidden md:block overflow-x-auto">
+            <table class="w-full min-w-[780px] text-sm">
+              <thead>
+                <tr class="border-b border-slate-200">
+                  <th class="th text-left py-2.5">Alumno</th>
+                  <th class="th text-left">Categoría</th>
+                  <th class="th text-center">Beca</th>
+                  <th class="th text-right">Esperado</th>
+                  <th class="th text-right">Pagado (Excel)</th>
+                  <th class="th text-right">Pendiente / Dif.</th>
+                  <th class="th text-center">Estado</th>
+                  <th class="th text-center">Historial</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCuotas" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Cards Táctiles Móvil -->
+          <div id="cardsCuotasMobile" class="mobile-only-cards md:hidden space-y-2.5"></div>
+
+          <div id="footerTablaCuotas" class="flex flex-wrap justify-between gap-2 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 3: CATEGORÍAS (100% DINÁMICA) ==================== -->
+      <section id="sec-categorias" class="mt-4 hidden space-y-4">
+        <div class="card p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-[17px] text-azul">Recaudación y Morosidad por Categoría (<span class="lbl-periodo-completo">Diciembre 2026</span>)</h2>
+            <p class="text-xs text-slate-500">Haz clic en "Ver alumnos" de cualquier plantel para filtrar automáticamente la tabla de cuotas.</p>
+          </div>
+          <span class="badge bg-azul text-white">4 Planteles Activos</span>
+        </div>
+
+        <!-- 4 Tarjetas de Categorías -->
+        <div class="sim-single-col grid md:grid-cols-2 xl:grid-cols-4 gap-4" id="gridCategorias"></div>
+
+        <!-- Detalle por Categoría -->
+        <div class="card p-5">
+          <h3 class="font-extrabold text-base text-azul">Detalle de Planteles — Al Día vs. Con Deuda (<span class="lbl-periodo-completo">Diciembre 2026</span>)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Resumen individual de cumplimiento y becas aplicadas en cada categoría.</p>
+          <div class="space-y-3 mt-4" id="detalleCategorias"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 4: BECAS (EDITABLE EN TIEMPO REAL) ==================== -->
+      <section id="sec-becas" class="mt-4 hidden space-y-4">
+        <div class="sim-single-col grid md:grid-cols-3 gap-4">
+          <div class="card p-5">
+            <p class="text-xs font-extrabold text-violet-600 tracking-wide">ALUMNOS CON BECA</p>
+            <p id="beca-kpi-count" class="font-black text-2xl mt-1 text-azul">0 de 10</p>
+            <p id="beca-kpi-pct" class="text-xs text-slate-500 mt-0.5">0% del plantel tiene beneficio</p>
+          </div>
+          <div class="card p-5">
+            <p class="text-xs font-extrabold text-emerald-600 tracking-wide">AHORRO TOTAL PARA FAMILIAS</p>
+            <p id="beca-kpi-ahorro" class="font-black text-2xl mt-1 text-emerald-700">Gs. 0 / mes</p>
+            <p class="text-xs text-slate-500 mt-0.5">Monto absorbido por la escuela en becas</p>
+          </div>
+          <div class="card p-5 bg-azul !text-white">
+            <p class="text-xs font-extrabold text-white/60 tracking-wide">BECAS COMPLETAS (100%)</p>
+            <p id="beca-kpi-full" class="font-black text-2xl mt-1">0 alumnos</p>
+            <p id="beca-kpi-full-names" class="text-xs text-white/75 mt-0.5 truncate">—</p>
+          </div>
+        </div>
+
+        <div class="card p-4 md:p-5">
+          <div class="flex flex-col md:flex-row justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-extrabold text-[17px] text-azul">Gestión de Becas y Exoneraciones</h2>
+              <p class="text-xs text-slate-500">Si modificás el % de beca acá, el Esperado, el Pendiente y la Conciliación se recalculan al instante.</p>
+            </div>
+            <span id="becas-role-hint" class="badge bg-blue-50 text-azul self-start">Modo Edición Habilitado (Super Admin)</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[740px] text-sm">
+              <thead>
+                <tr class="border-b border-slate-200">
+                  <th class="th text-left py-2.5">Alumno</th>
+                  <th class="th text-center">Categoría</th>
+                  <th class="th text-center">% Beca</th>
+                  <th class="th text-right">Precio Base</th>
+                  <th class="th text-right">Cuota Final</th>
+                  <th class="th text-right">Ahorro Mensual</th>
+                  <th class="th text-left pl-4">Motivo</th>
+                  <th class="th text-center admin-only">Editar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaBecas" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 mt-4 text-xs md:text-sm text-violet-950">
+            <b>Regla de Oro de Auditoría:</b> Cuota Final = Base × (1 - % Beca). Ejemplo: Base Gs. 500.000 con 50% de beca = Gs. 250.000. El sistema alerta automáticamente si el administrador cobra de más o de menos.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 5: ALUMNOS (PADRÓN OFICIAL + HISTORIAL MULTI-MES) ==================== -->
+      <section id="sec-alumnos" class="mt-4 hidden">
+        <div class="card p-4 md:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-extrabold text-[17px] text-azul">Padrón Oficial de Alumnos</h2>
+              <p class="text-xs text-slate-500">Toca cualquier alumno para ver el acumulado histórico pagado en todos los meses registrados.</p>
+            </div>
+            <button onclick="abrirModalNuevoAlumno()" class="admin-only btn-rojo text-xs md:text-sm self-start">
+              + Inscribir Nuevo Alumno
+            </button>
+          </div>
+          <div id="listaAlumnos" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 6: CONCILIACIÓN (AUDITORÍA VS ADMINISTRADOR) ==================== -->
+      <section id="sec-conci" class="mt-4 hidden space-y-4">
+        <div id="banner-conci" class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex gap-3 items-start">
+            <span class="text-2xl">⚠️</span>
+            <div>
+              <p id="conci-titulo-banner" class="font-extrabold text-amber-950">Detectadas 0 diferencias en <span class="lbl-periodo-completo">Diciembre 2026</span></p>
+              <p class="text-xs text-amber-900 mt-0.5">Comparación automática entre el padrón oficial de becas y el Excel rendido por el administrador.</p>
+            </div>
+          </div>
+          <button onclick="exportarDiferenciasExcel()" class="btn-rojo text-xs whitespace-nowrap">
+            ⬇ Exportar Diferencias (.xlsx)
+          </button>
+        </div>
+
+        <div id="lista-discrepancias" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== SECCIÓN 7: REPORTES ==================== -->
+      <section id="sec-reportes" class="mt-4 hidden">
+        <div class="sim-single-col grid md:grid-cols-[1fr_320px] gap-4">
+          <div class="card p-5">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="font-extrabold text-base text-azul">Evolución de Recaudación Mensual (2026)</h3>
+                <p class="text-xs text-slate-500">Calculado automáticamente a partir de las planillas cargadas por mes.</p>
+              </div>
+              <button onclick="exportarReporteExcel()" class="btn-verde text-xs">⬇ Exportar Excel</button>
+            </div>
+
+            <div id="chart-mensual-reportes" class="space-y-3.5 mt-5 text-sm"></div>
+
+            <div class="grid grid-cols-3 gap-3 mt-6 text-center">
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3">
+                <p class="text-[11px] font-bold text-emerald-700">AL DÍA</p>
+                <p id="rep-aldia" class="font-black text-lg text-emerald-950">0 alumnos</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3">
+                <p class="text-[11px] font-bold text-amber-700">PARCIAL</p>
+                <p id="rep-parcial" class="font-black text-lg text-amber-950">0 alumnos</p>
+              </div>
+              <div class="bg-red-50 border border-red-100 rounded-2xl p-3">
+                <p class="text-[11px] font-bold text-red-700">VENCIDO</p>
+                <p id="rep-vencido" class="font-black text-lg text-red-950">0 alumnos</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="card p-5">
+              <h3 class="font-extrabold text-xs tracking-wider uppercase text-rojo">TOP MOROSOS (<span class="lbl-periodo-completo">DICIEMBRE 2026</span>)</h3>
+              <div id="rep-top-morosos" class="space-y-2.5 mt-3 text-sm"></div>
+              <button onclick="copiarRecordatorioMorosos()" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                📱 Copiar lista de morosos para WhatsApp
+              </button>
+            </div>
+
+            <div class="card p-5">
+              <h3 class="font-extrabold text-xs tracking-wider uppercase text-azul">ESPERADO POR CATEGORÍA</h3>
+              <div id="rep-por-categoria" class="space-y-2 mt-3 text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECCIÓN 8: IMPORTAR EXCEL (REAL + SIMULADOR SEMANAL) ==================== -->
+      <section id="sec-importar" class="mt-4 hidden space-y-4">
+        <div class="card p-5 md:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="font-extrabold text-lg text-azul">Importar Planilla Excel del Administrador (<span class="lbl-periodo-completo">Diciembre 2026</span>)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Solo Jhonatan carga los Excel semanales. El sistema cruza DNI, becas y montos automáticamente.</p>
+            </div>
+            <button onclick="descargarPlantillaExcel()" class="bg-slate-100 hover:bg-slate-200 text-azul font-bold px-4 py-2.5 rounded-xl text-xs border border-slate-300 self-start">
+              📄 Descargar Plantilla Oficial (.xlsx)
+            </button>
+          </div>
+
+          <div class="sim-single-col grid md:grid-cols-3 gap-4 mt-5">
+            <!-- Zona de Carga Real -->
+            <div onclick="document.getElementById('file-excel-input').click()" class="md:col-span-2 border-2 border-dashed border-azul/30 hover:border-rojo bg-slate-50 hover:bg-red-50/30 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center">
+              <input type="file" id="file-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="leerArchivoExcel(event)" />
+              <div class="w-14 h-14 rounded-2xl bg-azul text-white flex items-center justify-center text-2xl mb-3 shadow-sm">📁</div>
+              <h4 class="font-extrabold text-base text-azul">Seleccionar o arrastrar Excel del Administrador (.xlsx)</h4>
+              <p class="text-xs text-slate-500 mt-1 max-w-md">
+                Columnas reconocidas: <code class="bg-slate-200 px-1.5 py-0.5 rounded font-bold text-slate-800">DNI</code>, <code class="bg-slate-200 px-1.5 py-0.5 rounded font-bold text-slate-800">Nombre</code>, <code class="bg-slate-200 px-1.5 py-0.5 rounded font-bold text-slate-800">Categoria</code>, <code class="bg-slate-200 px-1.5 py-0.5 rounded font-bold text-slate-800">Monto_Pagado</code>.
+              </p>
+              <span class="mt-4 btn-azul text-xs">Examinar archivo en PC / Celular</span>
+            </div>
+
+            <!-- Simulador de Carga Semanal -->
+            <div class="bg-azul text-white rounded-2xl p-5 flex flex-col justify-between border-b-4 border-rojo">
+              <div>
+                <span class="bg-rojo text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">Demo Rápida</span>
+                <h4 class="font-extrabold text-base mt-3">Simular Carga Semanal (Cierre de Mes)</h4>
+                <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+                  Simula que el administrador te envía por WhatsApp los cobros pendientes de la última semana de <b>Diciembre 2026</b> (regularizando cuotas vencidas y parciales).
+                </p>
+              </div>
+              <button onclick="simularCargaSemanal()" class="mt-4 w-full bg-oro hover:bg-amber-400 text-azul font-black py-2.5 px-4 rounded-xl text-xs shadow-md transition">
+                ⚡ Simular Lote Semanal Ahora
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista Previa del Excel Antes de Confirmar -->
+          <div id="excel-preview-panel" class="hidden mt-5 p-4 rounded-2xl border-2 border-azul bg-blue-50/30 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm text-azul">Vista Previa: <span id="excel-preview-name" class="text-rojo">planilla.xlsx</span></h4>
+                <p class="text-xs text-slate-500">Se aplicará sobre el período seleccionado: <b class="lbl-periodo-completo">Diciembre 2026</b></p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="cancelarExcelPreview()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white border border-slate-300 rounded-xl">Cancelar</button>
+                <button onclick="confirmarExcelPreview()" class="btn-rojo text-xs py-1.5 px-4">✓ Confirmar y Auditar</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200 max-h-60">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-600 font-bold uppercase">
+                  <tr>
+                    <th class="py-2 px-3">DNI / CI</th>
+                    <th class="py-2 px-3">Alumno en Excel</th>
+                    <th class="py-2 px-3">Categoría</th>
+                    <th class="py-2 px-3 text-right">Monto Reportado</th>
+                  </tr>
+                </thead>
+                <tbody id="excel-preview-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="text-center text-xs text-slate-400 mt-6">
+        GolControl Azulgrana • Escuela de Fútbol Cerro Porteño Encarnación • Historial Multi-Mes y Conciliación Automática
+      </p>
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (MÓVIL / PWA) -->
+    <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 lg:hidden bg-white border-t border-slate-200 flex justify-around py-2.5 text-[10.5px] font-bold shadow-xl z-40">
+      <button onclick="show('dashboard')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-rojo"><span>🏠</span>Inicio</button>
+      <button onclick="show('cuotas')" class="flex flex-col items-center gap-0.5 text-azul font-extrabold"><span>🧾</span>Cuotas</button>
+      <button onclick="show('categorias')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-rojo"><span>⚽</span>Categorías</button>
+      <button onclick="show('becas')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-rojo"><span>🎓</span>Becas</button>
+      <button onclick="show('conci')" class="flex flex-col items-center gap-0.5 text-rojo"><span>⚖️</span>Auditoría</button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: FICHA HISTÓRICA DEL ALUMNO + RECLAMO WHATSAPP ==================== -->
+  <div id="modal-alumno" class="fixed inset-0 z-50 hidden bg-azul/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="stripe">
+        <div style="background:#0A1E46"></div><div style="background:#E30613"></div>
+        <div style="background:#0A1E46"></div><div style="background:#E30613"></div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="m-alu-avatar" class="avatar" style="background:#0A1E46">TB</div>
+            <div>
+              <h3 id="m-alu-nombre" class="font-black text-lg text-azul">Alumno</h3>
+              <p id="m-alu-meta" class="text-xs text-slate-500">DNI • Categoría • Beca</p>
+            </div>
+          </div>
+          <button onclick="cerrarModalAlumno()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">✕</button>
+        </div>
+
+        <!-- Acumulado Histórico Multi-Mes -->
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <div>
+            <span class="text-[10.5px] font-extrabold uppercase text-slate-400 block">Total Pagado Acumulado (2026)</span>
+            <span id="m-alu-total-pagado" class="text-base font-black text-verde">Gs. 0</span>
+          </div>
+          <div class="border-l border-slate-200 pl-3">
+            <span class="text-[10.5px] font-extrabold uppercase text-slate-400 block">Saldo / Diferencia Histórica</span>
+            <span id="m-alu-total-pend" class="text-base font-black text-rojo">Gs. 0</span>
+          </div>
+        </div>
+
+        <!-- Alerta del Mes Seleccionado (si existe) -->
+        <div id="m-alu-alerta-box" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-950 leading-relaxed"></div>
+
+        <!-- Línea de Tiempo de Pagos por Mes -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Historial de Cuotas por Mes</h4>
+          <div id="m-alu-historial-lista" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+          <button id="m-alu-btn-wsp" onclick="copiarReclamoAlumnoModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition">
+            📱 Copiar mensaje de reclamo para WhatsApp
+          </button>
+          <button onclick="cerrarModalAlumno()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl text-xs">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: EDITAR BECA DE ALUMNO ==================== -->
+  <div id="modal-beca" class="fixed inset-0 z-50 hidden bg-azul/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-azul">Modificar Beca Oficial</h3>
+        <button onclick="cerrarModalBeca()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p id="m-beca-alumno-info" class="text-xs text-slate-500">Alumno • Categoría</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Porcentaje de Beca</label>
+          <select id="m-beca-pct" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold bg-white">
+            <option value="0">0% — Sin Beca (Tarifa Plena)</option>
+            <option value="25">25% — Descuento Parcial</option>
+            <option value="50">50% — Media Beca</option>
+            <option value="75">75% — Beca Especial</option>
+            <option value="100">100% — Beca Completa (Exonerado)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Motivo de la Beca</label>
+          <select id="m-beca-motivo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="—">— (Sin beca)</option>
+            <option value="Rendimiento">Rendimiento deportivo</option>
+            <option value="Beca social">Beca social</option>
+            <option value="Hermano en escuela">Hermano en escuela</option>
+            <option value="Acuerdo comisión">Acuerdo comisión directiva</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="guardarCambioBeca()" class="flex-1 btn-rojo text-xs">Guardar y Recalcular</button>
+        <button onclick="cerrarModalBeca()" class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: INSCRIBIR NUEVO ALUMNO ==================== -->
+  <div id="modal-nuevo-alumno" class="fixed inset-0 z-50 hidden bg-azul/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="guardarNuevoAlumno(event)" class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base text-azul">Inscribir Nuevo Alumno al Padrón</h3>
+        <button type="button" onclick="cerrarModalNuevoAlumno()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nombre y Apellido *</label>
+          <input id="na-nombre" required placeholder="Ej. Iván Cáceres" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">DNI / Cédula *</label>
+            <input id="na-dni" required placeholder="Ej. 6123990" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+            <select id="na-cat" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+              <option value="Sub 10">Sub 10 (Base Gs. 250.000)</option>
+              <option value="Sub 12" selected>Sub 12 (Base Gs. 500.000)</option>
+              <option value="Sub 14">Sub 14 (Base Gs. 500.000)</option>
+              <option value="Sub 16">Sub 16 (Base Gs. 500.000)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">% Beca</label>
+            <select id="na-beca" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+              <option value="0">0% (Plena)</option>
+              <option value="25">25%</option>
+              <option value="50">50% (Media)</option>
+              <option value="75">75%</option>
+              <option value="100">100% (Completa)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Motivo Beca</label>
+            <input id="na-motivo" placeholder="Ej. Rendimiento" value="—" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 btn-rojo text-xs">Registrar en Padrón</button>
+        <button type="button" onclick="cerrarModalNuevoAlumno()" class="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // ==================== ESTADO Y BASE DE DATOS EN MEMORIA ====================
+    let rolActual = 'ADMIN'; // 'ADMIN' | 'DUENO'
+    let suscripcionActiva = true;
+    let seccionActual = 'cuotas';
+    let alumnoBecaEditandoDni = null;
+    let alumnoModalSeleccionado = null;
+    let loteExcelTemporal = null;
+    let nombreArchivoTemporal = '';
+
+    // Padrón Oficial de Alumnos (Fuente de la verdad controlada por el Dueño)
+    let padronAlumnos = [
+      { dni: '5234567', n: 'Thiago Benítez', cat: 'Sub 12', base: 500000, becaPct: 50, motivo: 'Rendimiento', color: '#0E7A3D', ini: 'TB' },
+      { dni: '7654321', n: 'Sofía Duarte', cat: 'Sub 10', base: 250000, becaPct: 100, motivo: 'Beca social', color: '#7C3AED', ini: 'SD' },
+      { dni: '6123456', n: 'Mateo Cáceres', cat: 'Sub 14', base: 500000, becaPct: 25, motivo: 'Hermano en escuela', color: '#2563EB', ini: 'MC' },
+      { dni: '4987654', n: 'Valentina Ríos', cat: 'Sub 12', base: 500000, becaPct: 75, motivo: 'Rendimiento', color: '#DB2777', ini: 'VR' },
+      { dni: '5876543', n: 'Enzo Fleitas', cat: 'Sub 16', base: 500000, becaPct: 0, motivo: '—', color: '#EA580C', ini: 'EF' },
+      { dni: '5123987', n: 'Camila Aquino', cat: 'Sub 10', base: 250000, becaPct: 50, motivo: 'Beca social', color: '#0891B2', ini: 'CA' },
+      { dni: '5345678', n: 'Lucas Ferreira', cat: 'Sub 14', base: 500000, becaPct: 50, motivo: 'Rendimiento', color: '#65A30D', ini: 'LF' },
+      { dni: '5987654', n: 'Martina López', cat: 'Sub 16', base: 500000, becaPct: 25, motivo: 'Hermano en escuela', color: '#D97706', ini: 'ML' },
+      { dni: '6234890', n: 'Santino Gómez', cat: 'Sub 12', base: 500000, becaPct: 0, motivo: '—', color: '#1D4ED8', ini: 'SG' },
+      { dni: '6456123', n: 'Bautista Cabrera', cat: 'Sub 10', base: 250000, becaPct: 0, motivo: '—', color: '#B91C1C', ini: 'BC' }
+    ];
+
+    // Pagos Reportados por el Administrador en Excel por Período (Historial Multi-Mes)
+    let registrosExcelPorPeriodo = {
+      'Octubre-2026': [
+        { dni: '5234567', nombre: 'Thiago Benítez', cat: 'Sub 12', pagado: 250000 },
+        { dni: '7654321', nombre: 'Sofía Duarte', cat: 'Sub 10', pagado: 0 },
+        { dni: '6123456', nombre: 'Mateo Cáceres', cat: 'Sub 14', pagado: 375000 },
+        { dni: '4987654', nombre: 'Valentina Ríos', cat: 'Sub 12', pagado: 125000 },
+        { dni: '5876543', nombre: 'Enzo Fleitas', cat: 'Sub 16', pagado: 500000 },
+        { dni: '5123987', nombre: 'Camila Aquino', cat: 'Sub 10', pagado: 125000 },
+        { dni: '5345678', nombre: 'Lucas Ferreira', cat: 'Sub 14', pagado: 250000 },
+        { dni: '5987654', nombre: 'Martina López', cat: 'Sub 16', pagado: 375000 },
+        { dni: '6234890', nombre: 'Santino Gómez', cat: 'Sub 12', pagado: 500000 },
+        { dni: '6456123', nombre: 'Bautista Cabrera', cat: 'Sub 10', pagado: 250000 }
+      ],
+      'Noviembre-2026': [
+        { dni: '5234567', nombre: 'Thiago Benítez', cat: 'Sub 12', pagado: 250000 },
+        { dni: '7654321', nombre: 'Sofía Duarte', cat: 'Sub 10', pagado: 0 },
+        { dni: '6123456', nombre: 'Mateo Cáceres', cat: 'Sub 14', pagado: 200000 }, // Parcial
+        { dni: '4987654', nombre: 'Valentina Ríos', cat: 'Sub 12', pagado: 125000 },
+        { dni: '5876543', nombre: 'Enzo Fleitas', cat: 'Sub 16', pagado: 0 }, // Vencido
+        { dni: '5123987', nombre: 'Camila Aquino', cat: 'Sub 10', pagado: 125000 },
+        { dni: '5345678', nombre: 'Lucas Ferreira', cat: 'Sub 14', pagado: 100000 }, // Parcial
+        { dni: '5987654', nombre: 'Martina López', cat: 'Sub 16', pagado: 375000 },
+        { dni: '6234890', nombre: 'Santino Gómez', cat: 'Sub 12', pagado: 500000 },
+        { dni: '6456123', nombre: 'Bautista Cabrera', cat: 'Sub 10', pagado: 250000 }
+      ],
+      'Diciembre-2026': [
+        // Caso 1: Thiago tiene 50% beca (esperado 250.000), pero el admin reportó cobrarle 500.000 (No aplicó beca)
+        { dni: '5234567', nombre: 'Thiago Benítez', cat: 'Sub 12', pagado: 500000 },
+        // Caso 2: Sofía tiene 100% beca (esperado 0), pero el admin reportó cobrarle 125.000 (Cobro indebido)
+        { dni: '7654321', nombre: 'Sofía Duarte', cat: 'Sub 10', pagado: 125000 },
+        { dni: '6123456', nombre: 'Mateo Cáceres', cat: 'Sub 14', pagado: 200000 }, // Parcial (debe 175.000)
+        { dni: '4987654', nombre: 'Valentina Ríos', cat: 'Sub 12', pagado: 125000 }, // Al día
+        // Enzo Fleitas (Sub 16) no aparece en el Excel -> Vencido (debe 500.000)
+        { dni: '5123987', nombre: 'Camila Aquino', cat: 'Sub 10', pagado: 125000 }, // Al día
+        { dni: '5345678', nombre: 'Lucas Ferreira', cat: 'Sub 14', pagado: 100000 }, // Parcial (debe 150.000)
+        { dni: '5987654', nombre: 'Martina López', cat: 'Sub 16', pagado: 375000 }, // Al día
+        { dni: '6234890', nombre: 'Santino Gómez', cat: 'Sub 12', pagado: 500000 }, // Al día
+        // Caso 3: Alumno Fantasma que aparece en el Excel del admin pero no en el padrón oficial
+        { dni: '7102999', nombre: 'Kevin Recalde', cat: 'Sub 12', pagado: 250000 }
+      ]
+    };
+
+    // ==================== UTILIDADES ====================
+    function fmtGs(n) {
+      const signo = n < 0 ? '-' : '';
+      return `${signo}Gs. ${Math.abs(Math.round(n)).toLocaleString('es-PY')}`;
+    }
+
+    function getPeriodoKey() {
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+      return `${mes}-${anio}`;
+    }
+
+    function calcularEsperado(alumno) {
+      return Math.round(alumno.base * (1 - alumno.becaPct / 100));
+    }
+
+    function mostrarToast(msg, esAlerta = false) {
+      const box = document.getElementById('toast-box');
+      const div = document.createElement('div');
+      div.className = `${esAlerta ? 'bg-rojo' : 'bg-azul'} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-white/15 pointer-events-auto transition-opacity`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    function copiarAlPortapapeles(texto) {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      mostrarToast('📋 Mensaje copiado. ¡Listo para pegar en WhatsApp!');
+    }
+
+    // ==================== MOTOR DE CONCILIACIÓN POR PERÍODO ====================
+    function obtenerEstadoPeriodo(periodoKey) {
+      const loteExcel = registrosExcelPorPeriodo[periodoKey] || [];
+      const mapaExcel = new Map();
+      loteExcel.forEach(item => mapaExcel.set(String(item.dni).trim(), item));
+
+      const filas = [];
+      const dnisProcesados = new Set();
+
+      padronAlumnos.forEach(alu => {
+        const dni = String(alu.dni).trim();
+        dnisProcesados.add(dni);
+        const esperado = calcularEsperado(alu);
+        const reg = mapaExcel.get(dni);
+        const pagado = reg ? Number(reg.pagado || 0) : 0;
+        const pendiente = Math.max(0, esperado - pagado);
+        const diferencia = pagado - esperado; // Negativo = falta plata; Positivo = cobro de más
+
+        let estado = 'Al día';
+        let tipoAlerta = null;
+        let detalleAlerta = '';
+
+        if (alu.becaPct === 100) {
+          if (pagado > 0) {
+            estado = 'Becado';
+            tipoAlerta = 'COBRO_INDEBIDO';
+            detalleAlerta = `Cobro indebido: ${alu.n} tiene Beca 100% (Gs. 0), pero el administrador reportó cobrar ${fmtGs(pagado)}.`;
+          } else {
+            estado = 'Becado';
+          }
+        } else {
+          if (pagado === 0) {
+            estado = 'Vencido';
+            tipoAlerta = 'NO_REPORTADO';
+            detalleAlerta = `Sin pago reportado: ${alu.n} debe ${fmtGs(esperado)} (${alu.becaPct > 0 ? 'Beca ' + alu.becaPct + '%' : 'Tarifa Plena'}) y no figura en el Excel.`;
+          } else if (pagado < esperado) {
+            estado = 'Parcial';
+            tipoAlerta = 'PAGO_PARCIAL';
+            detalleAlerta = `Pago incompleto / diferencia de beca: Se esperaba ${fmtGs(esperado)}, pero se reportó ${fmtGs(pagado)}. Falta ${fmtGs(pendiente)}.`;
+          } else if (pagado > esperado) {
+            estado = 'Al día';
+            tipoAlerta = 'COBRO_EXCEDENTE';
+            detalleAlerta = `Beca no aplicada: ${alu.n} tiene Beca ${alu.becaPct}% (debe pagar ${fmtGs(esperado)}), pero el administrador reportó cobrar ${fmtGs(pagado)} (+${fmtGs(diferencia)} de más).`;
+          } else {
+            estado = 'Al día';
+          }
+        }
+
+        filas.push({
+          ...alu,
+          esperado,
+          pagado,
+          pendiente,
+          diferencia,
+          estado,
+          tipoAlerta,
+          detalleAlerta,
+          esFantasma: false
+        });
+      });
+
+      // Detectar Alumnos Fantasma en el Excel del Administrador
+      loteExcel.forEach(item => {
+        const dni = String(item.dni).trim();
+        if (!dnisProcesados.has(dni)) {
+          filas.push({
+            dni,
+            n: item.nombre,
+            cat: item.cat || 'Sub 12',
+            base: 500000,
+            becaPct: 0,
+            motivo: 'No inscrito',
+            color: '#6B21A8',
+            ini: (item.nombre || 'NN').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase(),
+            esperado: 0,
+            pagado: Number(item.pagado || 0),
+            pendiente: 0,
+            diferencia: Number(item.pagado || 0),
+            estado: 'Fantasma',
+            tipoAlerta: 'FANTASMA',
+            detalleAlerta: `Alumno no inscrito: "${item.nombre}" (DNI ${dni}) aparece pagando ${fmtGs(item.pagado)} en el Excel, pero no existe en el padrón oficial.`,
+            esFantasma: true
+          });
+        }
+      });
+
+      return filas;
+    }
+
+    // ==================== ROLES, DISPOSITIVO Y SUSCRIPCIÓN ====================
+    function setRol(rol) {
+      rolActual = rol;
+      const btnAdmin = document.getElementById('role-btn-admin');
+      const btnDueno = document.getElementById('role-btn-dueno');
+
+      if (rol === 'ADMIN') {
+        btnAdmin.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-rojo text-white shadow-sm transition';
+        btnDueno.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('saludo-usuario').textContent = 'Jhonatan (Super Admin)';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+        document.getElementById('becas-role-hint').textContent = 'Modo Edición Habilitado (Super Admin)';
+      } else {
+        btnDueno.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-oro text-azul shadow-sm transition';
+        btnAdmin.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        document.getElementById('saludo-usuario').textContent = 'Carlos (Dueño Franquicia)';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+        document.getElementById('becas-role-hint').textContent = 'Modo Consulta Ejecutivo (Solo Lectura)';
+        if (seccionActual === 'importar') show('dashboard');
+      }
+      actualizarOverlaySuscripcion();
+      renderAll();
+    }
+
+    function setDispositivo(modo) {
+      const btnPc = document.getElementById('dev-btn-pc');
+      const btnMob = document.getElementById('dev-btn-mob');
+      if (modo === 'MOBILE') {
+        document.body.classList.add('mobile-sim');
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-oro text-azul transition';
+        btnPc.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        mostrarToast('📱 Vista previa móvil activada (Diseño App para el dueño).');
+      } else {
+        document.body.classList.remove('mobile-sim');
+        btnPc.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-azul transition';
+        btnMob.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function toggleSuscripcion() {
+      suscripcionActiva = !suscripcionActiva;
+      const btn = document.getElementById('sub-toggle-btn');
+      const dot = document.getElementById('sub-dot');
+      const lbl = document.getElementById('sub-label');
+
+      if (suscripcionActiva) {
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        lbl.textContent = 'Suscripción: Activa';
+        mostrarToast('Suscripción del cliente reactivada.');
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-red-500/25 text-red-200 border border-red-400/40 hover:bg-red-500/35 transition flex items-center gap-1.5';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+        lbl.textContent = 'Suscripción: Suspendida';
+        mostrarToast('Suscripción suspendida. Cambia a rol "Dueño Franquicia" para ver el bloqueo.', true);
+      }
+      actualizarOverlaySuscripcion();
+    }
+
+    function actualizarOverlaySuscripcion() {
+      const ov = document.getElementById('suspended-overlay');
+      if (!suscripcionActiva && rolActual === 'DUENO') {
+        ov.classList.remove('hidden');
+      } else {
+        ov.classList.add('hidden');
+      }
+    }
+
+    // ==================== RENDERIZADO GLOBAL Y SINCRONIZACIÓN ====================
+    function cambiarPeriodoGlobal() {
+      renderAll();
+    }
+
+    function renderAll() {
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+      const periodoKey = `${mes}-${anio}`;
+      const filas = obtenerEstadoPeriodo(periodoKey);
+
+      document.querySelectorAll('.lbl-periodo-completo').forEach(el => el.textContent = `${mes} ${anio}`);
+      document.querySelectorAll('.lbl-mes-corto').forEach(el => el.textContent = mes.toUpperCase());
+
+      // KPIs del Header y Sidebar
+      const oficiales = filas.filter(f => !f.esFantasma);
+      const totalEsperado = oficiales.reduce((s, f) => s + f.esperado, 0);
+      const totalRecaudado = filas.reduce((s, f) => s + f.pagado, 0);
+      const totalPendiente = oficiales.reduce((s, f) => s + f.pendiente, 0);
+      const pctCobro = totalEsperado > 0 ? Math.min(100, Math.round((totalRecaudado / totalEsperado) * 100)) : 100;
+      const conBeca = padronAlumnos.filter(a => a.becaPct > 0).length;
+      const alertas = filas.filter(f => f.tipoAlerta !== null);
+
+      document.getElementById('kpi-recaudado').textContent = fmtGs(totalRecaudado);
+      document.getElementById('kpi-recaudado-sub').textContent = `${pctCobro}% de lo esperado`;
+      document.getElementById('kpi-esperado').textContent = fmtGs(totalEsperado);
+      document.getElementById('kpi-esperado-sub').textContent = `${padronAlumnos.length} alumnos • 4 categorías`;
+      document.getElementById('kpi-pendiente').textContent = fmtGs(totalPendiente);
+      document.getElementById('kpi-pendiente-sub').textContent = `${oficiales.filter(f => f.pendiente > 0).length} alumnos con saldo`;
+      document.getElementById('kpi-becas').textContent = `${conBeca} / ${padronAlumnos.length}`;
+
+      document.getElementById('side-mes-label').textContent = `${mes.toUpperCase()} ${anio}`;
+      document.getElementById('side-pct-label').textContent = `${pctCobro}%`;
+      document.getElementById('side-bar-fill').style.width = `${pctCobro}%`;
+      document.getElementById('side-sub-label').textContent = `${fmtGs(totalRecaudado)} de ${fmtGs(totalEsperado)}`;
+      document.getElementById('side-badge-becas').textContent = `${conBeca}/${padronAlumnos.length}`;
+      document.getElementById('side-badge-alumnos').textContent = padronAlumnos.length;
+      document.getElementById('side-badge-conci').textContent = alertas.length;
+      document.getElementById('hdr-conci-count').textContent = alertas.length;
+      document.getElementById('tab-conci-count').textContent = alertas.length;
+
+      renderDashboard(filas);
+      renderCuotas(filas);
+      renderCategorias(filas);
+      renderBecas();
+      renderAlumnos();
+      renderConciliacion(filas);
+      renderReportes(filas);
+    }
+
+    function badgeEstadoHtml(f) {
+      if (f.esFantasma) return `<span class="badge bg-purple-100 text-purple-800">⚠️ No Inscrito</span>`;
+      if (f.tipoAlerta === 'COBRO_EXCEDENTE' || f.tipoAlerta === 'COBRO_INDEBIDO') {
+        return `<span class="badge bg-red-100 text-rojo">⚠️ Error Beca</span>`;
+      }
+      if (f.estado === 'Al día') return `<span class="badge bg-emerald-100 text-emerald-700">Al día</span>`;
+      if (f.estado === 'Becado') return `<span class="badge bg-violet-100 text-violet-700">Becado 100%</span>`;
+      if (f.estado === 'Parcial') return `<span class="badge bg-amber-100 text-amber-800">Parcial</span>`;
+      return `<span class="badge bg-red-100 text-red-700">Vencido</span>`;
+    }
+
+    // 1. RENDER DASHBOARD
+    function renderDashboard(filas) {
+      const oficiales = filas.filter(f => !f.esFantasma);
+      document.getElementById('dash-aldia').textContent = oficiales.filter(f => f.estado === 'Al día').length;
+      document.getElementById('dash-parcial').textContent = oficiales.filter(f => f.estado === 'Parcial').length;
+      document.getElementById('dash-vencido').textContent = oficiales.filter(f => f.estado === 'Vencido').length;
+      document.getElementById('dash-becado').textContent = oficiales.filter(f => f.estado === 'Becado').length;
+
+      const cats = ['Sub 10', 'Sub 12', 'Sub 14', 'Sub 16'];
+      document.getElementById('dash-mini-categorias').innerHTML = cats.map(c => {
+        const list = oficiales.filter(f => f.cat === c);
+        const esp = list.reduce((s, f) => s + f.esperado, 0);
+        const pag = list.reduce((s, f) => s + f.pagado, 0);
+        const pct = esp > 0 ? Math.min(100, Math.round((pag / esp) * 100)) : 100;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-azul">${c} (${list.length} alumnos)</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="bar"><div class="bar-fill ${pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rojo'}" style="width: ${pct}%"></div></div>
+            <div class="text-[11px] text-slate-500 mt-1">${fmtGs(pag)} / ${fmtGs(esp)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. RENDER CUOTAS
+    function renderCuotas(filasParam) {
+      const filas = filasParam || obtenerEstadoPeriodo(getPeriodoKey());
+      const cat = document.getElementById('filtroCat').value;
+      const est = document.getElementById('filtroEstado').value;
+      const q = document.getElementById('busc').value.toLowerCase().trim();
+
+      const filtradas = filas.filter(f => {
+        const okCat = !cat || f.cat === cat;
+        const okQ = !q || f.n.toLowerCase().includes(q) || f.dni.includes(q);
+        let okEst = true;
+        if (est === 'Alerta') okEst = f.tipoAlerta !== null;
+        else if (est) okEst = f.estado === est;
+        return okCat && okQ && okEst;
+      });
+
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+      const espFilt = filtradas.reduce((s, f) => s + f.esperado, 0);
+      document.getElementById('resumenFiltros').textContent = `Mostrando ${mes} ${anio} ${cat ? '• ' + cat : ''} ${est ? '• ' + est : ''} • ${filtradas.length} registros • Esperado: ${fmtGs(espFilt)}`;
+
+      // Tabla PC
+      document.getElementById('tablaCuotas').innerHTML = filtradas.map(f => `
+        <tr onclick="abrirFichaAlumno('${f.dni}', '${f.n.replace(/'/g, '')}')" class="hover:bg-slate-50 cursor-pointer transition ${f.tipoAlerta ? 'bg-red-50/25' : ''}">
+          <td class="py-3 pr-2">
+            <div class="flex items-center gap-3">
+              <div class="avatar-sm" style="background:${f.color}">${f.ini}</div>
+              <div>
+                <p class="font-bold text-azul">${f.n}</p>
+                <p class="text-[11px] text-slate-400">DNI ${f.dni}</p>
+              </div>
+            </div>
+          </td>
+          <td class="text-xs font-semibold text-slate-600">${f.cat}</td>
+          <td class="text-center"><span class="badge bg-violet-100 text-violet-700">${f.becaPct}%</span></td>
+          <td class="text-right font-semibold text-slate-800">${fmtGs(f.esperado)}</td>
+          <td class="text-right font-bold text-verde">${fmtGs(f.pagado)}</td>
+          <td class="text-right font-extrabold ${f.pendiente > 0 || f.diferencia !== 0 ? 'text-rojo' : 'text-slate-400'}">
+            ${f.diferencia > 0 ? '+' + fmtGs(f.diferencia) : fmtGs(f.pendiente)}
+          </td>
+          <td class="text-center">${badgeEstadoHtml(f)}</td>
+          <td class="text-center"><span class="text-xs font-bold text-azul underline">Ver ficha</span></td>
+        </tr>
+      `).join('');
+
+      // Cards Móvil
+      document.getElementById('cardsCuotasMobile').innerHTML = filtradas.map(f => `
+        <div onclick="abrirFichaAlumno('${f.dni}', '${f.n.replace(/'/g, '')}')" class="p-3.5 rounded-2xl border ${f.tipoAlerta ? 'border-red-300 bg-red-50/25' : 'border-slate-200 bg-white'} shadow-xs cursor-pointer space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="avatar-sm" style="background:${f.color}">${f.ini}</div>
+              <div>
+                <p class="font-extrabold text-sm text-azul leading-tight">${f.n}</p>
+                <p class="text-[11px] text-slate-500">${f.cat} • Beca ${f.becaPct}%</p>
+              </div>
+            </div>
+            ${badgeEstadoHtml(f)}
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
+            <div><span class="text-[10px] text-slate-400 block font-bold">ESPERADO</span><span class="text-xs font-extrabold text-azul">${fmtGs(f.esperado)}</span></div>
+            <div class="border-x border-slate-200"><span class="text-[10px] text-slate-400 block font-bold">PAGADO</span><span class="text-xs font-extrabold text-verde">${fmtGs(f.pagado)}</span></div>
+            <div><span class="text-[10px] text-slate-400 block font-bold">PEND/DIF</span><span class="text-xs font-extrabold text-rojo">${f.diferencia > 0 ? '+' + fmtGs(f.diferencia) : fmtGs(f.pendiente)}</span></div>
+          </div>
+        </div>
+      `).join('');
+
+      const pagFilt = filtradas.reduce((s, f) => s + f.pagado, 0);
+      document.getElementById('footerTablaCuotas').innerHTML = `
+        <span>Mostrando ${filtradas.length} de ${filas.length} registros</span>
+        <span class="font-bold text-azul">Recaudado en vista: ${fmtGs(pagFilt)} / Esperado: ${fmtGs(espFilt)}</span>
+      `;
+    }
+
+    function filtrarPorCategoria(cat) {
+      document.getElementById('filtroCat').value = cat;
+      document.getElementById('filtroEstado').value = '';
+      show('cuotas');
+      renderCuotas();
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('filtroCat').value = '';
+      document.getElementById('filtroEstado').value = '';
+      document.getElementById('busc').value = '';
+      renderCuotas();
+    }
+
+    // 3. RENDER CATEGORÍAS (100% DINÁMICO POR PERÍODO)
+    function renderCategorias(filas) {
+      const cats = ['Sub 10', 'Sub 12', 'Sub 14', 'Sub 16'];
+      const oficiales = filas.filter(f => !f.esFantasma);
+
+      document.getElementById('gridCategorias').innerHTML = cats.map(c => {
+        const list = oficiales.filter(d => d.cat === c);
+        const esp = list.reduce((s, d) => s + d.esperado, 0);
+        const pag = list.reduce((s, d) => s + d.pagado, 0);
+        const pct = esp > 0 ? Math.min(100, Math.round((pag / esp) * 100)) : 100;
+        const conDeuda = list.filter(d => d.pendiente > 0).length;
+        const baseCat = c === 'Sub 10' ? 250000 : 500000;
+
+        return `
+          <div class="card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center">
+                <p class="font-black text-lg text-azul">${c}</p>
+                <span class="bg-azul text-white text-xs px-2.5 py-1 rounded-full font-bold">${list.length} alumnos</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Cuota base: ${fmtGs(baseCat)}</p>
+
+              <div class="mt-4">
+                <p class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500 font-semibold">Recaudado</span>
+                  <b class="text-azul">${fmtGs(pag)} / ${fmtGs(esp)}</b>
+                </p>
+                <div class="bar"><div class="bar-fill ${pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rojo'}" style="width: ${pct}%"></div></div>
+                <p class="text-xs text-slate-500 mt-1.5">
+                  <b>${pct}%</b> cobrado • <span class="${conDeuda > 0 ? 'text-rojo font-bold' : 'text-verde font-semibold'}">${conDeuda} con pendiente</span>
+                </p>
+              </div>
+            </div>
+
+            <button onclick="filtrarPorCategoria('${c}')" class="w-full mt-4 bg-slate-100 hover:bg-azul hover:text-white text-azul font-bold py-2.5 rounded-xl text-xs transition">
+              Ver alumnos de ${c} →
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('detalleCategorias').innerHTML = cats.map(c => {
+        const list = oficiales.filter(d => d.cat === c);
+        const alDia = list.filter(d => d.estado === 'Al día' || d.estado === 'Becado').length;
+        const conDeuda = list.filter(d => d.pendiente > 0).length;
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2 hover:bg-slate-50">
+            <div>
+              <p class="font-bold text-sm text-azul">${c} — ${list.map(d => d.n.split(' ')[0]).join(', ')}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${list.length} alumnos • Becas aplicadas: ${list.map(d => d.becaPct + '%').join(' / ')}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="badge bg-emerald-50 text-emerald-700">${alDia} al día</span>
+              <span class="badge ${conDeuda > 0 ? 'bg-red-50 text-rojo' : 'bg-slate-100 text-slate-500'}">${conDeuda} con deuda</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 4. RENDER BECAS
+    function renderBecas() {
+      const conBeca = padronAlumnos.filter(a => a.becaPct > 0);
+      const ahorroTotal = padronAlumnos.reduce((s, a) => s + (a.base - calcularEsperado(a)), 0);
+      const fullBecas = padronAlumnos.filter(a => a.becaPct === 100);
+      const pctPlantel = Math.round((conBeca.length / padronAlumnos.length) * 100);
+
+      document.getElementById('beca-kpi-count').textContent = `${conBeca.length} de ${padronAlumnos.length}`;
+      document.getElementById('beca-kpi-pct').textContent = `${pctPlantel}% del plantel tiene beneficio`;
+      document.getElementById('beca-kpi-ahorro').textContent = `${fmtGs(ahorroTotal)} / mes`;
+      document.getElementById('beca-kpi-full').textContent = `${fullBecas.length} alumno${fullBecas.length === 1 ? '' : 's'}`;
+      document.getElementById('beca-kpi-full-names').textContent = fullBecas.length ? fullBecas.map(a => `${a.n} (${a.cat})`).join(', ') : 'Ninguno';
+
+      const esAdmin = rolActual === 'ADMIN';
+      document.getElementById('tablaBecas').innerHTML = padronAlumnos.map(a => {
+        const final = calcularEsperado(a);
+        const ahorro = a.base - final;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 pr-2">
+              <div class="flex items-center gap-3">
+                <div class="avatar-sm" style="background:${a.color}">${a.ini}</div>
+                <div><p class="font-bold text-azul">${a.n}</p><p class="text-[11px] text-slate-400">DNI ${a.dni}</p></div>
+              </div>
+            </td>
+            <td class="text-center text-xs font-semibold text-slate-600">${a.cat}</td>
+            <td class="text-center">
+              <span class="badge ${a.becaPct === 100 ? 'bg-violet-600 text-white' : a.becaPct === 0 ? 'bg-slate-100 text-slate-500' : 'bg-violet-100 text-violet-700'}">${a.becaPct}%</span>
+            </td>
+            <td class="text-right text-slate-600">${fmtGs(a.base)}</td>
+            <td class="text-right font-extrabold text-azul">${fmtGs(final)}</td>
+            <td class="text-right font-bold text-verde">${fmtGs(ahorro)}</td>
+            <td class="text-left pl-4 text-xs text-slate-500">${a.motivo}</td>
+            ${esAdmin ? `<td class="text-center"><button onclick="abrirModalBeca('${a.dni}')" class="text-xs font-bold text-rojo hover:underline">Editar</button></td>` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalBeca(dni) {
+      const a = padronAlumnos.find(x => x.dni === dni);
+      if (!a) return;
+      alumnoBecaEditandoDni = dni;
+      document.getElementById('m-beca-alumno-info').textContent = `${a.n} • ${a.cat} • Cuota Base: ${fmtGs(a.base)}`;
+      document.getElementById('m-beca-pct').value = String(a.becaPct);
+      document.getElementById('m-beca-motivo').value = a.motivo;
+      document.getElementById('modal-beca').classList.remove('hidden');
+    }
+
+    function cerrarModalBeca() {
+      document.getElementById('modal-beca').classList.add('hidden');
+    }
+
+    function guardarCambioBeca() {
+      const a = padronAlumnos.find(x => x.dni === alumnoBecaEditandoDni);
+      if (!a) return;
+      a.becaPct = Number(document.getElementById('m-beca-pct').value);
+      a.motivo = a.becaPct === 0 ? '—' : document.getElementById('m-beca-motivo').value;
+      cerrarModalBeca();
+      renderAll();
+      mostrarToast(`Beca de ${a.n} actualizada a ${a.becaPct}%. Todo el sistema recalculado.`);
+    }
+
+    // 5. RENDER ALUMNOS (PADRÓN + ACUMULADO MULTI-MES)
+    function renderAlumnos() {
+      const filasMesActual = obtenerEstadoPeriodo(getPeriodoKey());
+      const mapaActual = new Map(filasMesActual.map(f => [f.dni, f]));
+
+      document.getElementById('listaAlumnos').innerHTML = padronAlumnos.map(a => {
+        const estadoMes = mapaActual.get(a.dni);
+        // Sumar todos los pagos de este alumno en todos los meses cargados
+        let totalPagadoHistorico = 0;
+        let mesesConPago = 0;
+        Object.keys(registrosExcelPorPeriodo).forEach(pk => {
+          const found = registrosExcelPorPeriodo[pk].find(r => String(r.dni) === String(a.dni));
+          if (found) {
+            totalPagadoHistorico += Number(found.pagado || 0);
+            if (found.pagado > 0) mesesConPago++;
+          }
+        });
+
+        return `
+          <div onclick="abrirFichaAlumno('${a.dni}', '${a.n.replace(/'/g, '')}')" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-200/80 hover:bg-slate-50 rounded-2xl p-3.5 cursor-pointer transition">
+            <div class="flex gap-3 items-center">
+              <div class="avatar" style="background:${a.color}">${a.ini}</div>
+              <div>
+                <p class="font-extrabold text-sm text-azul">${a.n} <span class="text-xs font-normal text-slate-400">• DNI ${a.dni}</span></p>
+                <p class="text-xs text-slate-500 mt-0.5">${a.cat} • Base ${fmtGs(a.base)} → Final <b>${fmtGs(calcularEsperado(a))}</b> • Beca ${a.becaPct}%</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <div class="text-left sm:text-right">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Acumulado Histórico</span>
+                <span class="text-xs font-extrabold text-verde">${fmtGs(totalPagadoHistorico)} (${mesesConPago} meses)</span>
+              </div>
+              ${estadoMes ? badgeEstadoHtml(estadoMes) : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalNuevoAlumno() {
+      document.getElementById('modal-nuevo-alumno').classList.remove('hidden');
+    }
+
+    function cerrarModalNuevoAlumno() {
+      document.getElementById('modal-nuevo-alumno').classList.add('hidden');
+    }
+
+    function guardarNuevoAlumno(e) {
+      e.preventDefault();
+      const n = document.getElementById('na-nombre').value.trim();
+      const dni = document.getElementById('na-dni').value.trim();
+      const cat = document.getElementById('na-cat').value;
+      const becaPct = Number(document.getElementById('na-beca').value);
+      const motivo = becaPct === 0 ? '—' : (document.getElementById('na-motivo').value.trim() || 'Beca deportiva');
+      const base = cat === 'Sub 10' ? 250000 : 500000;
+      const ini = n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+
+      padronAlumnos.unshift({ dni, n, cat, base, becaPct, motivo, color: '#0A1E46', ini });
+      e.target.reset();
+      cerrarModalNuevoAlumno();
+      renderAll();
+      mostrarToast(`✅ ${n} inscrito en el padrón oficial.`);
+    }
+
+    // 6. RENDER CONCILIACIÓN
+    function renderConciliacion(filas) {
+      const alertas = filas.filter(f => f.tipoAlerta !== null);
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+
+      document.getElementById('conci-titulo-banner').textContent = alertas.length > 0
+        ? `Detectadas ${alertas.length} diferencias entre el Sistema Oficial y el Excel (${mes} ${anio})`
+        : `¡Sin diferencias! Todo conciliado en ${mes} ${anio}`;
+
+      const cont = document.getElementById('lista-discrepancias');
+      if (alertas.length === 0) {
+        cont.innerHTML = `<div class="card p-8 text-center text-sm text-slate-500">No hay diferencias pendientes de revisión en este período.</div>`;
+        return;
+      }
+
+      cont.innerHTML = alertas.map(a => `
+        <div class="card p-4 md:p-5 border-l-4 border-l-rojo">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-black text-base text-azul">${a.n}</span>
+                <span class="text-xs text-slate-500">DNI ${a.dni} • ${a.cat}</span>
+                ${badgeEstadoHtml(a)}
+              </div>
+              <p class="text-xs md:text-sm text-slate-700 leading-relaxed">${a.detalleAlerta}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-center">
+                <span class="text-[10px] font-bold text-slate-400 block">OFICIAL</span>
+                <span class="text-xs font-extrabold text-azul">${fmtGs(a.esperado)}</span>
+              </div>
+              <div class="bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 text-center">
+                <span class="text-[10px] font-bold text-rojo block">EXCEL ADMIN</span>
+                <span class="text-xs font-extrabold text-rojo">${fmtGs(a.pagado)}</span>
+              </div>
+              <button onclick="copiarReclamoDirecto('${a.dni}', '${a.n.replace(/'/g, '')}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs transition">
+                📱 Reclamar WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generarTextoReclamo(f) {
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+      return `Hola, revisando la auditoría de cuotas de la *Escuela de Fútbol Cerro Porteño Encarnación* (${mes} ${anio}), vemos una diferencia con el alumno *${f.n}* (DNI ${f.dni} - ${f.cat}):\n\n• *Detalle:* ${f.detalleAlerta}\n• *Cuota Oficial:* ${fmtGs(f.esperado)}\n• *Reportado en Excel:* ${fmtGs(f.pagado)}\n\nPor favor, confirmame para regularizar la planilla.`;
+    }
+
+    function copiarReclamoDirecto(dni, nombre) {
+      const filas = obtenerEstadoPeriodo(getPeriodoKey());
+      const f = filas.find(x => x.dni === dni && x.n === nombre) || filas.find(x => x.dni === dni);
+      if (f) copiarAlPortapapeles(generarTextoReclamo(f));
+    }
+
+    // 7. RENDER REPORTES
+    function renderReportes(filas) {
+      const mesesOrden = ['Octubre-2026', 'Noviembre-2026', 'Diciembre-2026'];
+      const maxMonto = 3500000;
+
+      document.getElementById('chart-mensual-reportes').innerHTML = mesesOrden.map(pk => {
+        const [m, y] = pk.split('-');
+        const list = obtenerEstadoPeriodo(pk);
+        const esp = list.filter(x => !x.esFantasma).reduce((s, x) => s + x.esperado, 0);
+        const pag = list.reduce((s, x) => s + x.pagado, 0);
+        const pct = Math.min(100, Math.round((pag / maxMonto) * 100));
+        const esActual = pk === getPeriodoKey();
+        return `
+          <div>
+            <div class="flex justify-between text-xs md:text-sm mb-1">
+              <span class="${esActual ? 'font-extrabold text-azul' : 'font-medium text-slate-600'}">${m} ${y} ${esActual ? '(Seleccionado)' : ''}</span>
+              <b class="${esActual ? 'text-rojo' : 'text-azul'}">${fmtGs(pag)} / ${fmtGs(esp)}</b>
+            </div>
+            <div class="bar"><div class="bar-fill ${esActual ? 'bg-rojo' : 'bg-azul'}" style="width: ${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const oficiales = filas.filter(f => !f.esFantasma);
+      document.getElementById('rep-aldia').textContent = `${oficiales.filter(f => f.estado === 'Al día').length} alumnos`;
+      document.getElementById('rep-parcial').textContent = `${oficiales.filter(f => f.estado === 'Parcial').length} alumnos`;
+      document.getElementById('rep-vencido').textContent = `${oficiales.filter(f => f.estado === 'Vencido').length} alumnos`;
+
+      const morosos = oficiales.filter(f => f.pendiente > 0).sort((a, b) => b.pendiente - a.pendiente);
+      document.getElementById('rep-top-morosos').innerHTML = morosos.length
+        ? morosos.map(m => `<p class="flex justify-between items-center border-b border-slate-100 pb-1.5"><span>${m.n} <span class="text-xs text-slate-400">(${m.cat})</span></span><b class="text-rojo">${fmtGs(m.pendiente)}</b></p>`).join('')
+        : `<p class="text-xs text-slate-500">Sin alumnos morosos en este mes.</p>`;
+
+      const cats = ['Sub 10', 'Sub 12', 'Sub 14', 'Sub 16'];
+      document.getElementById('rep-por-categoria').innerHTML = cats.map(c => {
+        const esp = oficiales.filter(f => f.cat === c).reduce((s, f) => s + f.esperado, 0);
+        return `<p class="flex justify-between border-b border-slate-100 pb-1.5"><span class="font-semibold text-slate-600">${c}</span><b class="text-azul">${fmtGs(esp)} esp.</b></p>`;
+      }).join('');
+    }
+
+    function copiarRecordatorioMorosos() {
+      const filas = obtenerEstadoPeriodo(getPeriodoKey()).filter(f => !f.esFantasma && f.pendiente > 0);
+      if (!filas.length) {
+        mostrarToast('No hay morosos en el período seleccionado.');
+        return;
+      }
+      const mes = document.getElementById('globalMes').value;
+      const anio = document.getElementById('globalAnio').value;
+      let txt = `*Resumen de Cuotas Pendientes — Escuela Cerro Porteño (${mes} ${anio}):*\n\n`;
+      filas.forEach(m => {
+        txt += `• ${m.n} (${m.cat}): Pendiente *${fmtGs(m.pendiente)}*\n`;
+      });
+      copiarAlPortapapeles(txt);
+    }
+
+    // ==================== FICHA HISTÓRICA DEL ALUMNO (MULTI-MES) ====================
+    function abrirFichaAlumno(dni, nombre) {
+      const filasActual = obtenerEstadoPeriodo(getPeriodoKey());
+      const fActual = filasActual.find(x => x.dni === dni && x.n === nombre) || filasActual.find(x => x.dni === dni);
+      if (!fActual) return;
+      alumnoModalSeleccionado = fActual;
+
+      document.getElementById('m-alu-avatar').style.background = fActual.color;
+      document.getElementById('m-alu-avatar').textContent = fActual.ini;
+      document.getElementById('m-alu-nombre').textContent = fActual.n;
+      document.getElementById('m-alu-meta').textContent = `DNI ${fActual.dni} • ${fActual.cat} • Beca ${fActual.becaPct}% (${fActual.motivo})`;
+
+      const alertaBox = document.getElementById('m-alu-alerta-box');
+      if (fActual.tipoAlerta) {
+        alertaBox.classList.remove('hidden');
+        alertaBox.innerHTML = `<b>⚠️ Observación en ${document.getElementById('globalMes').value}:</b> ${fActual.detalleAlerta}`;
+      } else {
+        alertaBox.classList.add('hidden');
+      }
+
+      // Recorrer todos los meses registrados
+      let sumaPagada = 0;
+      let sumaPendiente = 0;
+      const periodos = Object.keys(registrosExcelPorPeriodo);
+      const htmlHist = periodos.map(pk => {
+        const [m, y] = pk.split('-');
+        const listMes = obtenerEstadoPeriodo(pk);
+        const reg = listMes.find(x => x.dni === dni);
+        if (!reg) return '';
+        sumaPagada += reg.pagado;
+        sumaPendiente += reg.pendiente;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div>
+              <span class="font-extrabold text-azul">${m} ${y}</span>
+              <span class="text-slate-500 block">Esperado: ${fmtGs(reg.esperado)}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-extrabold text-verde block">Pagado: ${fmtGs(reg.pagado)}</span>
+              ${badgeEstadoHtml(reg)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('m-alu-total-pagado').textContent = fmtGs(sumaPagada);
+      document.getElementById('m-alu-total-pend').textContent = fmtGs(sumaPendiente);
+      document.getElementById('m-alu-historial-lista').innerHTML = htmlHist;
+      document.getElementById('modal-alumno').classList.remove('hidden');
+    }
+
+    function cerrarModalAlumno() {
+      document.getElementById('modal-alumno').classList.add('hidden');
+    }
+
+    function copiarReclamoAlumnoModal() {
+      if (alumnoModalSeleccionado) {
+        copiarAlPortapapeles(generarTextoReclamo(alumnoModalSeleccionado));
+      }
+    }
+
+    // ==================== IMPORTAR Y EXPORTAR EXCEL REAL (SHEETJS) ====================
+    function descargarPlantillaExcel() {
+      const filas = padronAlumnos.map(a => ({
+        Nombre: a.n,
+        DNI: a.dni,
+        Categoria: a.cat,
+        Monto_Pagado: calcularEsperado(a),
+        Beca_Porcentaje: a.becaPct,
+        Motivo_Beca: a.motivo
+      }));
+      const ws = XLSX.utils.json_to_sheet(filas);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Cuotas_CCP');
+      XLSX.writeFile(wb, 'Plantilla_GolControl_CerroPorteno.xlsx');
+      mostrarToast('📄 Plantilla Excel oficial descargada.');
+    }
+
+    function leerArchivoExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet);
+
+          const mapeados = json.map(row => ({
+            dni: String(row.DNI || row.dni || row.CI || row.ci || '0000000').trim(),
+            nombre: String(row.Nombre || row.nombre || row.Alumno || 'Sin Nombre').trim(),
+            cat: String(row.Categoria || row.categoria || 'Sub 12').trim(),
+            pagado: Number(String(row.Monto_Pagado || row.Pagado || row.Monto || 0).replace(/\./g, ''))
+          }));
+
+          if (!mapeados.length) {
+            mostrarToast('El archivo Excel está vacío.', true);
+            return;
+          }
+          mostrarExcelPreview(mapeados, file.name);
+        } catch (err) {
+          mostrarToast('No se pudo leer el archivo Excel.', true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function simularCargaSemanal() {
+      // Simula un Excel de cierre donde se regulariza a Enzo Fleitas y Mateo Cáceres
+      const loteSimulado = [
+        { dni: '5234567', nombre: 'Thiago Benítez', cat: 'Sub 12', pagado: 500000 }, // Sigue teniendo diferencia de beca
+        { dni: '7654321', nombre: 'Sofía Duarte', cat: 'Sub 10', pagado: 125000 }, // Sigue cobro indebido
+        { dni: '6123456', nombre: 'Mateo Cáceres', cat: 'Sub 14', pagado: 375000 }, // ¡Regularizado al día!
+        { dni: '4987654', nombre: 'Valentina Ríos', cat: 'Sub 12', pagado: 125000 },
+        { dni: '5876543', nombre: 'Enzo Fleitas', cat: 'Sub 16', pagado: 500000 }, // ¡Pagó cuota completa!
+        { dni: '5123987', nombre: 'Camila Aquino', cat: 'Sub 10', pagado: 125000 },
+        { dni: '5345678', nombre: 'Lucas Ferreira', cat: 'Sub 14', pagado: 250000 }, // ¡Regularizado al día!
+        { dni: '5987654', nombre: 'Martina López', cat: 'Sub 16', pagado: 375000 },
+        { dni: '6234890', nombre: 'Santino Gómez', cat: 'Sub 12', pagado: 500000 },
+        { dni: '6456123', nombre: 'Bautista Cabrera', cat: 'Sub 10', pagado: 250000 } // ¡Pagó!
+      ];
+      mostrarExcelPreview(loteSimulado, 'Rendicion_Admin_Cierre_Semana4.xlsx');
+    }
+
+    function mostrarExcelPreview(filas, nombreArchivo) {
+      loteExcelTemporal = filas;
+      nombreArchivoTemporal = nombreArchivo;
+      document.getElementById('excel-preview-name').textContent = nombreArchivo;
+      document.getElementById('excel-preview-tbody').innerHTML = filas.map(r => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-slate-600">${r.dni}</td>
+          <td class="py-2 px-3 font-bold text-azul">${r.nombre}</td>
+          <td class="py-2 px-3 text-slate-600">${r.cat}</td>
+          <td class="py-2 px-3 text-right font-extrabold text-verde">${fmtGs(r.pagado)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('excel-preview-panel').classList.remove('hidden');
+    }
+
+    function cancelarExcelPreview() {
+      loteExcelTemporal = null;
+      document.getElementById('excel-preview-panel').classList.add('hidden');
+      document.getElementById('file-excel-input').value = '';
+    }
+
+    function confirmarExcelPreview() {
+      if (!loteExcelTemporal) return;
+      const pk = getPeriodoKey();
+      registrosExcelPorPeriodo[pk] = loteExcelTemporal;
+      cancelarExcelPreview();
+      renderAll();
+      show('conci');
+      mostrarToast(`✅ Planilla "${nombreArchivoTemporal}" procesada y auditada.`);
+    }
+
+    function exportarReporteExcel() {
+      const pk = getPeriodoKey();
+      const filas = obtenerEstadoPeriodo(pk).map(f => ({
+        Alumno: f.n,
+        DNI: f.dni,
+        Categoria: f.cat,
+        Beca_Porcentaje: f.becaPct,
+        Esperado_Gs: f.esperado,
+        Pagado_Excel_Gs: f.pagado,
+        Pendiente_Gs: f.pendiente,
+        Estado: f.estado,
+        Observacion_Auditoria: f.detalleAlerta || 'OK'
+      }));
+      const ws = XLSX.utils.json_to_sheet(filas);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, pk);
+      XLSX.writeFile(wb, `Reporte_GolControl_CCP_${pk}.xlsx`);
+      mostrarToast('⬇ Reporte descargado en Excel.');
+    }
+
+    function exportarDiferenciasExcel() {
+      const pk = getPeriodoKey();
+      const alertas = obtenerEstadoPeriodo(pk).filter(f => f.tipoAlerta !== null).map(f => ({
+        Alumno: f.n,
+        DNI: f.dni,
+        Categoria: f.cat,
+        Cuota_Oficial_Gs: f.esperado,
+        Reportado_Admin_Gs: f.pagado,
+        Diferencia_Gs: f.diferencia,
+        Detalle_Reclamo: f.detalleAlerta
+      }));
+      const ws = XLSX.utils.json_to_sheet(alertas);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Diferencias');
+      XLSX.writeFile(wb, `Diferencias_Auditoria_CCP_${pk}.xlsx`);
+      mostrarToast('⬇ Reporte de diferencias descargado.');
+    }
+
+    // ==================== NAVEGACIÓN ENTRE SECCIONES ====================
+    function show(sec) {
+      seccionActual = sec;
+      const all = ['dashboard', 'cuotas', 'categorias', 'becas', 'alumnos', 'conci', 'reportes', 'importar'];
+      all.forEach(s => {
+        const el = document.getElementById('sec-' + s);
+        if (el) el.classList.add('hidden');
+        const nav = document.getElementById('nav-' + s);
+        if (nav) nav.classList.remove('active');
+        const btn = document.getElementById('btn-' + s);
+        if (btn) btn.classList.remove('active');
+      });
+
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.remove('hidden');
+      const nav = document.getElementById('nav-' + sec);
+      if (nav) nav.classList.add('active');
+      const btn = document.getElementById('btn-' + sec);
+      if (btn) btn.classList.add('active');
+
+      if (rolActual === 'DUENO') {
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      }
+      const scrollArea = document.getElementById('main-scroll-area');
+      if (scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
